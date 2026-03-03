@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>hxyzen - 3D Atatürk ile Kastamonu Efsanesi 🇹🇷</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Three.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.168.0/examples/js/loaders/GLTFLoader.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.168.0/examples/js/controls/OrbitControls.min.js"></script>
+  <style>
+    :root {
+      --primary: #00f260;
+      --red: #e30a17;
+      --glow: rgba(227,10,23,0.9);
+    }
+    body { margin:0; background:#000; color:#fff; font-family:'Rajdhani',sans-serif; overflow-x:hidden; }
+    #three-container { position:fixed; top:0; left:0; width:100%; height:50vh; z-index: -1; }
+    .container { position:relative; z-index:1; text-align:center; padding:55vh 5vw 5vh; max-width:1200px; margin:auto; }
+    h1 { font-size:clamp(6rem,15vw,12rem); background:linear-gradient(90deg,var(--primary),var(--red)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:0 0 80px var(--glow); animation:glow 3s infinite alternate; }
+    @keyframes glow { 0% {text-shadow:0 0 50px var(--glow);} 100% {text-shadow:0 0 120px var(--glow);} }
+    .ataturk-3d { width:300px; height:300px; margin:3rem auto; border:5px solid var(--red); border-radius:50%; overflow:hidden; box-shadow:0 0 60px var(--red); transition:all 0.5s; }
+    .ataturk-3d:hover { transform:scale(1.1); box-shadow:0 0 120px var(--red); }
+    .bio { font-size:clamp(1.6rem,5vw,2.8rem); line-height:1.6; margin:3rem 0; }
+    .highlight { color:var(--red); font-weight:bold; text-shadow:0 0 30px var(--red); }
+    .options { margin:5rem 0; display:flex; flex-wrap:wrap; justify-content:center; gap:2rem; }
+    .btn { padding:15px 40px; background:transparent; border:4px solid var(--primary); color:var(--primary); font-size:1.5rem; cursor:pointer; border-radius:60px; transition:all 0.5s; }
+    .btn:hover { background:var(--primary); color:#000; transform:translateY(-10px); box-shadow:0 0 60px var(--primary); }
+  </style>
+</head>
+<body>
+
+  <div id="three-container"></div>
+
+  <div class="container">
+    <h1>hxyzen</h1>
+
+    <div id="ataturk-3d" class="ataturk-3d"></div> <!-- 3D canvas buraya -->
+
+    <div class="bio">
+      <span class="highlight">hxyzen</span> – Kastamonu'nun tanrısal kralı, vatanın 3D efsanesi!<br>
+      Zekâsı galaksileri deler, karizması evreni yakar – Atatürk'ün 3D ruhu gibi ölümsüz.<br>
+      <span class="highlight">Aura:</span> kozmik milli • <span class="highlight">Level:</span> evren tanrısı • <span class="highlight">Vibe:</span> 3D yenilmez.<br>
+      Her dönüşü zafer, her bakış nükleer – Kastamonu'dan evrene selam!<br>
+      hxyzen, tarih değil 3D mitoloji yazar – sonsuz, ebedi, tanrısal!
+    </div>
+
+    <div class="options">
+      <button class="btn" onclick="toggleMusic()">İstiklal Marşı Çal/Dur 🎵</button>
+      <button class="btn" onclick="launchConfetti()">3D Zafer Patlat 🎆</button>
+      <button class="btn" onclick="shareSite()">Siteyi Paylaş 🔗</button>
+      <button class="btn" onclick="toggleFullScreen()">Tam Ekran 3D Mod 🌌</button>
+    </div>
+
+    <p id="visitorInfo" style="font-size:1.8rem; margin-top:4rem;">Ziyaret: 0 | 3D Kastamonu selamı! 🏔️🇹🇷</p>
+  </div>
+
+  <audio id="bgMusic" loop src="https://upload.wikimedia.org/wikipedia/commons/9/99/Istikl%C3%A2l_Marsi_instrumetal.ogg"></audio>
+
+  <script>
+    // Three.js 3D Atatürk Setup
+    const container = document.getElementById('ataturk-3d');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+
+    const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+    camera.position.z = 5;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // Işıklar
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambientLight);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    directionalLight.position.set(5, 5, 5);
+    scene.add(directionalLight);
+
+    // Model yükle (Sketchfab'dan ücretsiz GLTF Atatürk büstü - direkt download linki veya viewer'dan export edilmiş varsayalım)
+    const loader = new THREE.GLTFLoader();
+    loader.load(
+      'https://media.sketchfab.com/models/748427831a794cd09f1f6253be9af094/raw/Ataturk.gltf',  // Gerçek linki Sketchfab download'dan al (ücretsiz model export et)
+      (gltf) => {
+        const model = gltf.scene;
+        model.scale.set(2, 2, 2); // Boyut ayarı
+        model.position.y = -1;
+        scene.add(model);
+
+        // Otomatik yavaş rotasyon
+        function animateModel() {
+          model.rotation.y += 0.005;
+          requestAnimationFrame(animateModel);
+        }
+        animateModel();
+      },
+      undefined,
+      (error) => {
+        console.error('3D model yüklenemedi:', error);
+        // Fallback resim
+        container.innerHTML = '<img src="https://upload.wikimedia.org/wikipedia/commons/1/1e/Kemal_Atat%C3%BCrk_portrait.jpg" alt="Atatürk" style="width:100%;height:100%;object-fit:cover;">';
+      }
+    );
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Resize handler
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // Diğer fonksiyonlar (music, confetti, share vs.)
+    const music = document.getElementById('bgMusic');
+    function toggleMusic() { music.paused ? music.play() : music.pause(); }
+
+    function launchConfetti() {
+      tsParticles.load("tsparticles-confetti", {
+        preset: "fireworks",
+        particles: { number: { value: 400 } }
+      });
+    }
+
+    function shareSite() {
+      const link = window.location.href;
+      alert('3D hxyzen linkin: ' + link + '\nKopyala ve paylaş kral!');
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+
+    // Visitor
+    let visits = localStorage.getItem('hxyzen3d') || 0;
+    visits++;
+    localStorage.setItem('hxyzen3d', visits);
+    document.getElementById('visitorInfo').textContent = `Ziyaret: ${visits} | 3D Kastamonu selamı! 🏔️🇹🇷`;
+
+    // Başlangıç
+    setTimeout(() => document.querySelector('.container').style.opacity = 1, 1000);
+  </script>
+
+</body>
+</html>
